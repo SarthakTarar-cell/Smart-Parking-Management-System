@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard | SmartPark{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">CONTROL CENTER</div><h1>Admin dashboard</h1><p>Monitor the parking area and simulate physical sensors for the college demo.</p></div>
+  <span class="admin-chip">ADMIN MODE</span>
+</div>
+
+<div class="dashboard-stats">
+  <div class="dash-stat"><span>Total slots</span><b>{{ total }}</b><small>parking capacity</small></div>
+  <div class="dash-stat"><span>Occupied now</span><b class="red-text">{{ occupied }}</b><small>live status</small></div>
+  <div class="dash-stat"><span>Users</span><b>{{ users }}</b><small>registered users</small></div>
+  <div class="dash-stat"><span>Revenue</span><b>₹{{ "%.2f"|format(revenue) }}</b><small>paid demo bookings</small></div>
+</div>
+
+<section class="dashboard-panel">
+  <div class="panel-heading"><div><div class="eyebrow">SENSOR SIMULATION</div><h2>Parking slot controls</h2></div></div>
+  <p class="muted">Switch a sensor ON to simulate a vehicle physically occupying that slot. This is the place to demonstrate the future ESP32/IoT connection.</p>
+  <div class="admin-grid">
+    {% for slot in slots %}
+    <div class="admin-slot">
+      <div class="admin-slot-top"><b>{{ slot['slot_number'] }}</b><span class="badge {{ slot['status'] }}">{{ slot['status']|upper }}</span></div>
+      <div class="sensor-light {{ 'on' if slot['sensor_mode'] else '' }}"></div>
+      <form method="POST" action="{{ url_for('toggle_sensor', slot_id=slot['id']) }}">
+        <button class="secondary full" type="submit">Sensor: {{ 'ON' if slot['sensor_mode'] else 'OFF' }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="recent-panel">
+  <div class="panel-heading"><div><div class="eyebrow">ACTIVITY</div><h2>Recent bookings</h2></div></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>ID</th><th>Slot</th><th>Customer</th><th>Vehicle</th><th>Time</th><th>Amount</th><th>Payment</th></tr></thead>
+    <tbody>
+    {% for b in bookings %}
+      <tr><td>#{{ b['id'] }}</td><td>{{ b['slot_number'] }}</td><td>{{ b['customer_name'] }}</td><td>{{ b['vehicle_number'] }}</td><td>{{ b['start_time'] }} → {{ b['end_time'] }}</td><td>₹{{ "%.2f"|format(b['amount']) }}</td><td><span class="badge {{ b['payment_status']|lower }}">{{ b['payment_status'] }}</span></td></tr>
+    {% else %}
+      <tr><td colspan="7" class="empty">No bookings yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

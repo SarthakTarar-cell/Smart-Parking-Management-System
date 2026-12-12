@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register | SmartPark{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-info">
+    <div class="eyebrow">GET STARTED</div>
+    <h1>Reserve your parking before you arrive.</h1>
+    <p>Create your SmartPark account once. Your vehicle details can then be reused for future bookings.</p>
+    <div class="auth-points"><span>✓ Simple registration</span><span>✓ Time-based booking</span><span>✓ QR parking pass</span></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-icon">+</div>
+    <div class="eyebrow">SMARTPARK ACCOUNT</div>
+    <h2>Create account</h2>
+    <p class="muted">It takes less than a minute.</p>
+    <form method="POST">
+      <label>Full Name<input name="name" autocomplete="name" required></label>
+      <label>Email<input type="email" name="email" autocomplete="email" required></label>
+      <label>Vehicle Number<input name="vehicle_number" placeholder="MH31AB1234" required></label>
+      <label>Password<input type="password" name="password" minlength="6" autocomplete="new-password" required></label>
+      <label>Confirm Password<input type="password" name="confirm_password" minlength="6" autocomplete="new-password" required></label>
+      <button class="primary full" type="submit">Create Account</button>
+    </form>
+    <p class="auth-foot">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+  </div>
+</div>
+{% endblock %}

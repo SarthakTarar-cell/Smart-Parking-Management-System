@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SmartPark{% endblock %}
+{% block content %}
+<div class="dashboard-head">
+  <div>
+    <div class="eyebrow">USER DASHBOARD</div>
+    <h1>Good to see you, {{ user_name.split(' ')[0] }}.</h1>
+    <p>Choose a vacant slot and reserve it for your preferred time.</p>
+  </div>
+  <div class="vehicle-chip">🚗 {{ user_vehicle }}</div>
+</div>
+
+<div class="dashboard-stats">
+  <div class="dash-stat"><span>Available</span><b class="green-text">{{ vacant }}</b><small>slots now</small></div>
+  <div class="dash-stat"><span>Occupied</span><b class="red-text">{{ occupied }}</b><small>slots now</small></div>
+  <div class="dash-stat"><span>Rate</span><b>₹{{ rate }}</b><small>per hour</small></div>
+  <div class="dash-stat"><span>Refresh</span><b>5s</b><small>live status</small></div>
+</div>
+
+<section class="dashboard-panel">
+  <div class="panel-heading">
+    <div><div class="eyebrow">LIVE PARKING MAP</div><h2>Select your slot</h2></div>
+    <div class="legend"><span><i class="dot vacant-dot"></i> Vacant</span><span><i class="dot occupied-dot"></i> Occupied</span></div>
+  </div>
+
+  <div class="parking-map">
+    <div class="map-entry">↳ ENTRY</div>
+    <div class="lane-label">DRIVING LANE</div>
+    <div id="slotGrid" class="slot-grid">
+      {% for slot in slots %}
+      <button class="slot {{ slot['status'] }}" data-id="{{ slot['id'] }}" data-number="{{ slot['slot_number'] }}" {% if slot['status'] == 'occupied' %}disabled{% endif %}>
+        <span class="slot-number">{{ slot['slot_number'] }}</span>
+        <span class="slot-car">🚘</span>
+        <span class="slot-status">{{ slot['status']|capitalize }}</span>
+      </button>
+      {% endfor %}
+    </div>
+    <div class="map-exit">EXIT ↲</div>
+  </div>
+
+  <div class="map-note">Tap any green slot to open the booking form. Slot status updates automatically. <b>After your booking starts, you have 1 hour to check in.</b> If no check-in is recorded, the booking automatically expires and the slot becomes available.</div>
+</section>
+
+<section class="recent-panel">
+  <div class="panel-heading"><div><div class="eyebrow">YOUR ACTIVITY</div><h2>Recent bookings</h2></div><a class="secondary" href="{{ url_for('my_bookings') }}">View all</a></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>ID</th><th>Slot</th><th>Vehicle</th><th>Time</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for b in bookings %}
+        <tr>
+          <td>#{{ b['id'] }}</td><td><b>{{ b['slot_number'] }}</b></td><td>{{ b['vehicle_number'] }}</td>
+          <td>{{ b['start_time'] }} → {{ b['end_time'] }}</td><td>₹{{ "%.2f"|format(b['amount']) }}</td>
+          <td><span class="badge {{ b['payment_status']|lower }}">{{ b['payment_status'] }}</span>{% if b['payment_status'] == 'PAID' %}<br><small class="muted">{{ b['checkin_status'].replace('_',' ')|title }}</small>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No bookings yet. Select a green slot above.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div id="bookingModal" class="modal hidden">
+  <div class="modal-card booking-card">
+    <button class="close" onclick="closeModal()">×</button>
+    <div class="eyebrow">RESERVE SLOT</div>
+    <h2>Book <span id="modalSlot"></span></h2>
+    <p class="muted">Choose when you will arrive and how long you need the slot.</p>
+    <form id="bookingForm" method="POST">
+      <label>Vehicle Number
+        <input name="vehicle" value="{{ user_vehicle }}" placeholder="MH31AB1234" required>
+      </label>
+      <label>Start Time
+        <input type="datetime-local" name="start_time" id="startTime" min="{{ current_time }}" required>
+      </label>
+      <label>Duration
+        <select name="hours" id="hours" onchange="updateAmount()">
+          <option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option>
+          <option value="4">4 hours</option><option value="6">6 hours</option><option value="8">8 hours</option>
+          <option value="12">12 hours</option><option value="24">24 hours</option>
+        </select>
+      </label>
+      <div class="amount-box"><span>Total payable</span><b id="amount">₹{{ rate }}</b></div>
+      <button class="primary full" type="submit">Continue to Payment →</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

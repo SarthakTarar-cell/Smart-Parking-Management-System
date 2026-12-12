@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}SmartPark | Smart Parking{% endblock %}
+{% block content %}
+<section class="hero-home">
+  <div class="hero-copy">
+    <div class="eyebrow"><span class="pulse"></span> SMART PARKING MANAGEMENT</div>
+    <h1>Park smarter.<br><span>Arrive stress-free.</span></h1>
+    <p>Check live parking availability, reserve a slot for your preferred time, complete the demo payment, and get a QR parking pass.</p>
+    <div class="hero-actions">
+      <a class="primary large" href="{{ url_for('register') }}">Get Started</a>
+      <a class="ghost large" href="{{ url_for('login') }}">Login</a>
+    </div>
+    <div class="hero-trust">
+      <span>✓ Live slot status</span>
+      <span>✓ Time-based pricing</span>
+      <span>✓ QR parking pass</span>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="floating-card fc-top"><span class="mini-dot green"></span><b>{{ vacant }} slots free</b><small>right now</small></div>
+    <div class="parking-preview">
+      <div class="preview-road">SMARTPARK · ENTRY</div>
+      <div class="preview-grid">
+        {% for slot in slots %}
+          <div class="mini-slot {{ slot['status'] }}">{{ slot['slot_number'].replace('P-','') }}</div>
+        {% endfor %}
+      </div>
+      <div class="preview-exit">EXIT</div>
+    </div>
+    <div class="floating-card fc-bottom"><span class="qr-mini">▦</span><div><b>Digital QR Pass</b><small>Ready after payment</small></div></div>
+  </div>
+</section>
+
+<section class="stats-strip">
+  <div><strong>{{ total }}</strong><span>Total slots</span></div>
+  <div><strong class="green-text">{{ vacant }}</strong><span>Vacant now</span></div>
+  <div><strong class="red-text">{{ occupied }}</strong><span>Occupied now</span></div>
+  <div><strong>₹{{ rate }}</strong><span>Starting / hour</span></div>
+</section>
+
+<section class="feature-section">
+  <div class="section-heading">
+    <div><div class="eyebrow">HOW IT WORKS</div><h2>From search to parking in four steps.</h2></div>
+    <p>No complicated process. Create an account, choose your slot, pay the calculated amount, and show your QR pass.</p>
+  </div>
+  <div class="feature-grid">
+    <article><div class="feature-icon">01</div><h3>Create account</h3><p>Register with your name, email, password and vehicle number.</p></article>
+    <article><div class="feature-icon">02</div><h3>Choose a slot</h3><p>Use the parking map to see vacant and occupied slots before booking.</p></article>
+    <article><div class="feature-icon">03</div><h3>Pay by QR</h3><p>The amount is calculated from your selected duration and a demo UPI QR is generated.</p></article>
+    <article><div class="feature-icon">04</div><h3>Park with QR pass</h3><p>Get a digital parking ticket containing slot, vehicle and booking details.</p></article>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div><div class="eyebrow">READY TO PARK?</div><h2>Make your next parking visit predictable.</h2></div>
+  <a class="primary large" href="{{ url_for('register') }}">Create Free Account →</a>
+</section>
+{% endblock %}

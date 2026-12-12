@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My Bookings | SmartPark{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">BOOKING HISTORY</div><h1>My bookings</h1><p>Only your own reservations are shown here.</p></div>
+  <a class="primary" href="{{ url_for('dashboard') }}">+ New Booking</a>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>ID</th><th>Slot</th><th>Vehicle</th><th>Time</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+{% for b in bookings %}
+<tr>
+  <td>#{{ b['id'] }}</td>
+  <td><b>{{ b['slot_number'] }}</b></td>
+  <td>{{ b['vehicle_number'] }}</td>
+  <td>{{ b['start_time'] }} → {{ b['end_time'] }}</td>
+  <td>₹{{ "%.2f"|format(b['amount']) }}</td>
+  <td><span class="badge {{ b['payment_status']|lower }}">{{ b['payment_status'] }}</span>{% if b['payment_status'] == 'PAID' %}<br><small class="muted">{{ b['checkin_status'].replace('_',' ')|title }}</small>{% endif %}</td>
+  <td>
+    {% if b['payment_status'] == 'PAID' %}
+      <a href="{{ url_for('booking_success', booking_id=b['id']) }}">View QR</a>
+    {% elif b['payment_status'] == 'PENDING' %}
+      <a href="{{ url_for('payment', booking_id=b['id']) }}">Pay now</a>
+    {% elif b['payment_status'] == 'EXPIRED' %}
+      <span class="muted">Expired: no check-in</span>
+    {% else %}
+      <span class="muted">Cancelled</span>
+    {% endif %}
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="7" class="empty">No bookings found.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+<div class="info-card">
+  <b>Cancellation</b>
+  <span>For this college demo, cancellation can be added through the backend rules. Production refunds should always be handled by the payment provider.</span>
+</div>
+{% endblock %}

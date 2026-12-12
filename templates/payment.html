@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Payment | SmartPark{% endblock %}
+{% block content %}
+<div class="payment-shell">
+  <div class="payment-copy">
+    <div class="eyebrow">SECURE DEMO PAYMENT</div>
+    <h1>Complete your parking payment.</h1>
+    <p>Scan the UPI QR using a compatible payment app. For this college project, payment confirmation is simulated by the button below.</p>
+    <div class="payment-warning"><b>Demo mode</b><span>No real money is transferred. Replace the demo confirmation with a verified payment gateway before production use.</span></div>
+  </div>
+
+  <div class="payment-card">
+    <div class="payment-card-head"><span>BOOKING #{{ booking['id'] }}</span><span class="badge pending">PENDING</span></div>
+    <div class="payment-amount">₹{{ "%.2f"|format(booking['amount']) }}<small> total</small></div>
+    <div class="pay-details">
+      <div><span>Slot</span><b>{{ booking['slot_number'] }}</b></div>
+      <div><span>Vehicle</span><b>{{ booking['vehicle_number'] }}</b></div>
+      <div><span>Time</span><b>{{ booking['start_time'] }} → {{ booking['end_time'] }}</b></div>
+    </div>
+    <div class="qr-box"><img src="{{ url_for('payment_qr', booking_id=booking['id']) }}" alt="Payment QR"></div>
+    <div class="upi-id">UPI ID: <b>{{ upi_id }}</b></div>
+    <form method="POST">
+      <label>Payment reference <span class="muted">(optional in demo)</span>
+        <input name="payment_ref" placeholder="e.g. UPI123456">
+      </label>
+      <button class="primary full" type="submit">I've Paid (Demo) → Generate Parking QR</button>
+    </form>
+    <a class="cancel-link" href="{{ url_for('dashboard') }}">Cancel and return to dashboard</a>
+  </div>
+</div>
+{% endblock %}
